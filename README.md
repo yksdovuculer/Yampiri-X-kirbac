@@ -47,6 +47,11 @@ Visual Studio 2022 veya Build Tools ("C++ ile masaüstü geliştirme") gerekir:
 
 Her gönderimi [GitHub Actions](.github/workflows/build.yml) derler; çıktı o çalışmanın sayfasında `Yampiri` adıyla bulunur. `v1.2.3` biçiminde bir etiket gönderilince derleme Releases sayfasında yayımlanır.
 
+## Katkıda bulunanlar
+
+- [Vanti-png](https://github.com/Vanti-png): Yampiri
+- [MacDuff55](https://github.com/MacDuff55): kırbaç (fizik, şaklama ve ses)
+
 ## Lisans
 
 Telif hakkı © 2026 Vanti-png. [GNU GPL v3 veya sonrası](LICENSE) ile lisanslıdır. Program garantisizdir.
