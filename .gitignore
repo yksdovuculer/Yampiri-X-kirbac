@@ -1,6 +1,7 @@
 # Derleme ciktisi
 *.exe
 *.obj
+*.res
 *.pdb
 dist/
 

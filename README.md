@@ -4,11 +4,11 @@ Windows masaüstünde yan yan gezen piksel yengeç. Görev çubuğunda yürür, 
 
 ![Yampiri dururken, yürürken, el sallarken, sevinirken ve uyurken](docs/yampiri.png)
 
-Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 38 KB. Ölçülen kullanım: 1,4 MB özel bellek, gezerken tek çekirdeğin yaklaşık %0,4'ü.
+Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 79 KB. Ölçülen kullanım: 1,4 MB özel bellek, gezerken tek çekirdeğin yaklaşık %0,4'ü.
 
 ## İndir
 
-[Releases](https://github.com/Vanti-png/Yampiri/releases/latest) sayfasından `Yampiri-...zip` dosyasını indir, bir klasöre çıkar, `Yampiri.exe`'yi çalıştır. Kurulum yoktur. 64 bit Windows 10 ve 11 içindir.
+[Releases](https://github.com/yksdovuculer/Yampiri/releases/latest) sayfasından `Yampiri-...zip` dosyasını indir, bir klasöre çıkar, `Yampiri.exe`'yi çalıştır. Kurulum yoktur. 64 bit Windows 10 ve 11 içindir.
 
 Exe imzalı olmadığı için Windows ilk açılışta SmartScreen uyarısı gösterebilir.
 
@@ -18,12 +18,20 @@ Exe imzalı olmadığı için Windows ilk açılışta SmartScreen uyarısı gö
 | --- | --- |
 | Tıkla | Sevinir |
 | Sürükle, bırak | Taşır; hızlı bırakırsan fırlar |
-| Sağ tıkla | Ayarlar, uyut, gizle, çıkış |
+| Sağ tıkla | Ayarlar, kırbaç, uyut, gizle, çıkış |
 | Tray simgesine tıkla | Ayarlar |
 
 Ayarlardan karakter, boyut, hız, tırmanma ve tam ekranda gizlenme seçilir. Ayarlar exe'nin yanındaki `yampiri.ini` dosyasında durur.
 
-Tırmanmak için ekrandan dar bir sütun okuyup kenar ve yazı arar. Görüntü bellekten çıkmaz, program internete bağlanmaz.
+Tırmanmak ve kırbaçlayacağı yazıyı bulmak için ekrandan dar bir sütun okuyup kenar ve yazı arar. Görüntü bellekten çıkmaz, program internete bağlanmaz.
+
+## Kırbaç
+
+Sağ tık menüsünden "Kırbacı çıkar"ı seç. Sapı tutup savurunca ucu şaklar. Pete hızla değerse pet ya sinirlenip birkaç saniye sağa sola koşar ya da korkup kırbaçtan uzağa kaçar. Kırbaç ortadayken pet arada tedirgin olur ve uyumaz.
+
+Kırbacı pete de verebilirsin: menüden "Kırbacı ona ver"i seç ya da sapı petin üstüne götürüp kısa bir süre durduktan sonra bırak. Pet gezerken çevresindeki yazıları ve kenarları kırbaçlar. Bu yalnızca görseldir, yazılara dokunmaz. Geri almak için sapı tutup çek.
+
+Sapa sağ tıklayınca imleci takip etme, şaklama sesi, uzunluk ve kaldırma seçenekleri gelir. Takip açıkken sapa sol tıklamak takibi bırakır.
 
 ## Kendi karakterin
 
@@ -42,6 +50,8 @@ Her gönderimi [GitHub Actions](.github/workflows/build.yml) derler; çıktı o 
 ## Lisans
 
 Telif hakkı © 2026 Vanti-png. [GNU GPL v3 veya sonrası](LICENSE) ile lisanslıdır. Program garantisizdir.
+
+Kırbaç, [MacDuff55/kirbac](https://github.com/MacDuff55/kirbac) projesinden C'ye uyarlandı. Şaklama sesi de o projedendir.
 
 Karakterler:
 

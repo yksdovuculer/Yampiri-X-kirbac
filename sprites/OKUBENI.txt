@@ -14,6 +14,7 @@ DURUMLAR (yalnızca idle zorunlu, eksikler idle'ı kullanır)
   happy   tıklanınca
   drag    fareyle tutulunca
   fall    düşerken (yoksa drag kullanılır)
+  Kırbaç yiyip koşarken walk, tedirginken idle, kırbaç sallarken wave kullanılır.
 
 ANİMASYON
   Kareleri tek PNG'de eşit genişlikte yan yana diz, kare sayısını ada yaz:

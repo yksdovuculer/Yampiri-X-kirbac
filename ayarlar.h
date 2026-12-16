@@ -12,6 +12,8 @@ static const struct { const WCHAR *key; int *val; int max; } KEYS[] = {
     { L"tirman",      &climb,    1 },
     { L"tamekrangiz", &hideFull, 1 },
     { L"dur",         &stay,     1 },
+    { L"kirbacboy",   &whipLen,  2 },
+    { L"kirbacses",   &whipSound, 1 },
 };
 
 static void iniPath(WCHAR *out) {
@@ -221,10 +223,10 @@ static void label(HDC dc, int l, int t, int w, int h, const WCHAR *s, HFONT f, C
 }
 
 static void drawGrid(HDC dc, int which, int l, int t, int k) {
-    int s = state, f = frame, d = dir, sk = skin, gx = gazeX, gy = gazeY;
+    int s = state, f = frame, d = dir, sk = skin, gx = gazeX, gy = gazeY, kx = clawX, ky = clawY;
     state = IDLE; frame = 0; dir = 1; skin = which; gazeX = gazeY = 0;
     compose();
-    state = s; frame = f; dir = d; skin = sk; gazeX = gx; gazeY = gy;
+    state = s; frame = f; dir = d; skin = sk; gazeX = gx; gazeY = gy; clawX = kx; clawY = ky;
     for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) {
         UINT32 c = grid[j * GS + GM + i];
         if (c) fill(dc, l + i * k, t + j * k, k, k, C(c));
