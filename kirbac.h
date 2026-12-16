@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 MacDuff55 (Kirbac, https://github.com/MacDuff55/kirbac)
 // Copyright (C) 2026 Vanti-png (C uyarlamasi ve pete baglanmasi)
 // Kirbac: halat fizigi, saklama algilama, cizim ve girdi. Rust'taki kayan

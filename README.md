@@ -56,7 +56,7 @@ Her gönderimi [GitHub Actions](.github/workflows/build.yml) derler; çıktı o 
 
 Telif hakkı © 2026 Vanti-png. [GNU GPL v3 veya sonrası](LICENSE) ile lisanslıdır. Program garantisizdir.
 
-Kırbaç, [MacDuff55/kirbac](https://github.com/MacDuff55/kirbac) projesinden C'ye uyarlandı. Şaklama sesi de o projedendir.
+Kırbaç, [MacDuff55/kirbac](https://github.com/MacDuff55/kirbac) projesinden C'ye uyarlandı. Şaklama sesi de o projedendir. Kırbaç kodu ve sesi © 2026 MacDuff55, [GNU GPL v3](LICENSE).
 
 Karakterler:
 
