@@ -8,7 +8,7 @@ Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 79 KB. Ölçülen kullanım: 1
 
 ## İndir
 
-[Releases](https://github.com/yksdovuculer/Yampiri/releases/latest) sayfasından `Yampiri-...zip` dosyasını indir, bir klasöre çıkar, `Yampiri.exe`'yi çalıştır. Kurulum yoktur. 64 bit Windows 10 ve 11 içindir.
+[Releases](https://github.com/yksdovuculer/Yampiri-X-kirbac/releases/latest) sayfasından `Yampiri-...zip` dosyasını indir, bir klasöre çıkar, `Yampiri.exe`'yi çalıştır. Kurulum yoktur. 64 bit Windows 10 ve 11 içindir.
 
 Exe imzalı olmadığı için Windows ilk açılışta SmartScreen uyarısı gösterebilir.
 
