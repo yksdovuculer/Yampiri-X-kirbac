@@ -1,0 +1,9 @@
+# Derleme ciktisi
+*.exe
+*.obj
+*.pdb
+dist/
+
+# Programin yazdigi ayarlar ve kullanicinin kendi resimleri
+yampiri.ini
+/sprites/*.png

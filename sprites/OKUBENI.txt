@@ -1,0 +1,27 @@
+KENDİ SPRITE'INI KULLANMA
+
+1. PNG dosyanı bu klasöre "idle.png" adıyla koy. Arka planı saydam olmalı.
+2. Tray simgesine tıkla, ayarlarda "Kendi resmim" kartını seç.
+   Dosyayı sonradan değiştirirsen "Sprite'ları yenile"ye bas.
+
+Hazır bir karaktere dönmek için onun kartını seç.
+
+DURUMLAR (yalnızca idle zorunlu, eksikler idle'ı kullanır)
+  idle    duruyor
+  walk    yürüyor
+  wave    el sallıyor
+  sleep   uyuyor
+  happy   tıklanınca
+  drag    fareyle tutulunca
+  fall    düşerken (yoksa drag kullanılır)
+
+ANİMASYON
+  Kareleri tek PNG'de eşit genişlikte yan yana diz, kare sayısını ada yaz:
+  walk_4.png = 4 kare, idle_8.png = 8 kare (en fazla 64).
+  Sayı yoksa resim tek karedir, pet yürürken ve sevinirken onu zıplatır.
+
+İPUÇLARI
+  - Karakteri sağa bakacak şekilde çiz, sola giderken kendisi aynalanır.
+  - Bütün durumlarda aynı kare boyutunu kullan.
+  - "ornek" klasöründe Yampiri'nin kareleri var. Bu klasöre kopyalayıp
+    üzerinde oynayarak başlayabilirsin.
