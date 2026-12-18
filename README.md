@@ -4,7 +4,7 @@ Windows masaüstünde yan yan gezen piksel yengeç. Görev çubuğunda yürür, 
 
 ![Yampiri dururken, yürürken, el sallarken, sevinirken ve uyurken](docs/yampiri.png)
 
-Yengeç yerine Ferris, Claude Code maskotu, sekiz yazılım maskotundan biri ya da kendi çizdiğin resim de gezebilir.
+Yampiri yerine Ferris, Claude Code ve Tux'un da aralarında olduğu on maskottan biri ya da kendi çizdiğin resim gezebilir.
 
 Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 98 KB. Ölçülen kullanım: 1,6 MB özel bellek, gezerken tek çekirdeğin yaklaşık %0,4'ü.
 
@@ -25,24 +25,26 @@ Exe imzalı olmadığı için Windows ilk açılışta SmartScreen uyarısı gö
 
 Ayarlardan karakter, boyut, hız, tırmanma ve tam ekranda gizlenme seçilir. Ayarlar exe'nin yanındaki `yampiri.ini` dosyasında durur. Aynı pencereden masaüstüne kısayol koyabilir, Windows açılınca kendiliğinden başlamasını da sağlayabilirsin; ikisi de varsayılan olarak kapalıdır ve yalnızca `Yampiri.lnk` kısayolunu ekleyip siler.
 
+Pet, tırmanacağı ya da kırbaçlayacağı yeri bulmak için ekrandan dar bir sütun okuyup kenar ve yazı arar. Görüntü bellekten çıkmaz, program internete bağlanmaz.
+
 ## Karakterler
 
-Yampiri, Ferris ve Claude Code dışında sekiz maskot daha seçilebilir. Hepsi gezer, tırmanır, uyur ve kırbaçtan etkilenir; arada kendi işleriyle uğraşırlar:
+Yampiri dışında on maskot seçilebilir. Hepsi gezer, tırmanır, uyur ve kırbaca tepki verir. Çoğunun arada yaptığı kendine özgü bir işi de var:
 
-![Maskotlar dururken, uğraşırken ve kızgınken](docs/maskotlar.png)
+![On maskot: her biri dururken, bir şey yaparken ve kızgınken](docs/maskotlar.png)
 
-| Maskot | Uğraşı |
+| Maskot | Ne yapar |
 | --- | --- |
+| Ferris (Rust) | El sallar, kıskaçlarını açıp kapatır |
+| Claude Code | Laptopunu çıkarıp kod yazar |
 | Java Duke | Mola verip kahve içer |
 | elePHPant | Hortumuyla su püskürtür |
 | Go Gopher | Topraktan havuç çıkarır |
 | Tux | Terminal açar |
-| GIMP (Wilber) | Tuvaline resim yapar |
+| GIMP (Wilber) | Tuvalini çıkarıp resim yapar |
 | BSD Daemon | Havada üç top çevirir |
 | Godot | Platformda top sektirir |
-| OpenBSD (Puffy) | Yüzerek dolaşır, kızınca şişer |
-
-Tırmanmak ve kırbaçlayacağı yazıyı bulmak için ekrandan dar bir sütun okuyup kenar ve yazı arar. Görüntü bellekten çıkmaz, program internete bağlanmaz.
+| OpenBSD (Puffy) | Yüzerek dolaşır, kabarcık çıkarır, kızınca şişer |
 
 ## Kırbaç
 
