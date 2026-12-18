@@ -80,11 +80,11 @@ Kırbaç, [MacDuff55/kirbac](https://github.com/MacDuff55/kirbac) projesinden C'
 Karakterler:
 
 - **Yampiri** bu projenin özgün karakteridir.
-- **Ferris** Karen Rustad Tölva'nın çizimidir, CC0.
-- **Claude Code maskotu** Anthropic'in karakteridir ve GPL kapsamında değildir. Bu bağımsız, kâr amacı gütmeyen bir hayran projesidir; Anthropic ile bağlantısı yoktur.
 
 Diğer maskotlar sahiplerinin karakterleridir; buradakiler onların piksel hayran çizimleridir ve GPL kapsamında değildir. Proje bu toplulukların hiçbiriyle bağlantılı değildir.
 
+- **Ferris** Karen Rustad Tölva'nın çizimidir, CC0.
+- **Claude Code maskotu** Anthropic'in karakteridir ve GPL kapsamında değildir. Bu bağımsız, kâr amacı gütmeyen bir hayran projesidir; Anthropic ile bağlantısı yoktur.
 - **Duke**, Java'nın maskotu. Joe Palrang tasarladı; Sun Microsystems 2006'da BSD lisansıyla açtı.
 - **elePHPant**, PHP'nin maskotu. Vincent Pontier (Elroubio) tasarladı.
 - **Go Gopher**, Renee French'in tasarımıdır, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
