@@ -8,6 +8,8 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <shellapi.h>
+#define COBJMACROS
+#include <shlobj.h>
 #include <stdlib.h>
 
 #define GW 32            // sprite genisligi (piksel sanati birimi)
@@ -17,7 +19,8 @@
 #define FX 16            // konum ve hiz 1/16 piksel tutulur
 
 enum { IDLE, WALK, WAVE, SLEEP, HAPPY, DRAG, FALL, WORK, ANGRY, SCARED, FLEE, LASH };
-enum { YAMPIRI_SKIN, FERRIS_SKIN, OWN_SKIN, CLAUDE_SKIN };   // sira ini'de kayitli, degistirme
+enum { YAMPIRI_SKIN, FERRIS_SKIN, OWN_SKIN, CLAUDE_SKIN,             // sira ini'de kayitli, degistirme
+       DUKE_SKIN, PHP_SKIN, GO_SKIN, TUX_SKIN, GIMP_SKIN, BSD_SKIN, GODOT_SKIN, PUFF_SKIN, SKIN_COUNT };
 enum { M_SETTINGS = 1, M_WHIP, M_GIVE, M_SLEEP, M_HIDE, M_QUIT };
 #define WM_TRAY         (WM_APP + 1)
 #define WM_OPENSETTINGS (WM_APP + 2)
@@ -33,6 +36,8 @@ static int state, frame, ticksLeft, dir = 1, flip;
 static int x, y, vx, vy;
 static int skin, speed = 1, stay, hideFull = 1;
 static int anger, mood;   // vurulunca ANGRY ya da FLEE; anger kalan tick, dususte korunur
+enum { TUX_NONE, TUX_TYPING, TUX_DONE };
+static int tuxCommand;    // kirbac Tux'a degdi: komut yaziliyor ya da yazildi
 static int petWhip;       // kirbac petin elinde
 static int clawX, clawY;  // kirbaci tutan kiskac, pencereye gore piksel
 static int menuOpen, hidden, fullscreen, userHidden, pressed, gazeX, gazeY;
@@ -56,6 +61,19 @@ static int rnd(int n) {
 
 static UINT32 color(char c) {
     switch (c) {
+    case 'M': return 0xFF9D9D34;  // M-O arasi buyuk harfler maskotlar.h'nin
+    case 'Y': return 0xFFF2ED66;
+    case 'P': return 0xFFFFCCB3;
+    case 'U': return 0xFF99836E;
+    case 'G': return 0xFF52DC80;
+    case 'J': return 0xFF498DC4;
+    case 'K': return 0xFF101323;
+    case 'N': return 0xFF39415A;
+    case 'I': return 0xFFD4DFEE;
+    case 'R': return 0xFFD60C21;
+    case 'A': return 0xFF99A8E1;
+    case 'B': return 0xFF59679F;
+    case 'O': return 0xFFFF990E;
     case 'o': return 0xFF12303A;  // kontur
     case 't': return 0xFF2BB5A8;  // kabuk
     case 'l': return 0xFF74E0CF;  // kabuk isigi
@@ -430,12 +448,18 @@ static void claude(void) {
     }
 }
 
+#include "maskotlar.h"
+
 static void compose(void) {
     flip = dir < 0;
     memset(grid, 0, sizeof grid);
     if (skin == FERRIS_SKIN) ferris();
     else if (skin == CLAUDE_SKIN) claude();
-    else yampiri();
+    else if (skin >= DUKE_SKIN) {
+        mascot();
+        if (state == WORK) activity();
+        if (state == ANGRY || state == FLEE) reaction();
+    } else yampiri();
 
     flip = 0;
     if (state == HAPPY) art(13, 1 - (frame & 1), 5, HEART);
@@ -651,7 +675,7 @@ static void whipNudge(void);
 
 // Goruntu ayniysa yalnizca pencere tasinir, yeniden cizilmez.
 static void show(void) {
-    UINT32 key = state | (state == WORK ? workPose() : frame % (custom ? strip()->n : 88)) << 4 | (dir > 0) << 12;
+    UINT32 key = state | (state == WORK && skin == CLAUDE_SKIN ? workPose() : frame % (custom ? strip()->n : 88)) << 4 | (dir > 0) << 12;
     if (!custom) key |= (gazeX + 1) << 13 | (gazeY + 1) << 15;
     if (key != lastKey) { lastKey = key; present(); }
     else SetWindowPos(wnd, NULL, x / FX - side() + shake(), y / FX - hop(), 0, 0,
@@ -667,7 +691,7 @@ static void resize(void) {
     custom = 0; pad = scale;
     loadSprites();
     x = footX - W * FX / 2; y = foot - (H - pad) * FX;
-    mx = skin == CLAUDE_SKIN ? GM * scale : 0;
+    mx = skin >= CLAUDE_SKIN ? GM * scale : 0;
 
     BITMAPINFO bi = { 0 };
     bi.bmiHeader.biSize = sizeof bi.bmiHeader;
@@ -860,6 +884,8 @@ static int tryJump(RECT wa) {
 }
 
 static void enter(int s) {
+    if (skin != TUX_SKIN || (s != WORK && (s != FALL || tuxCommand == TUX_DONE)))
+        tuxCommand = TUX_NONE;
     state = s; frame = 0; sliding = 0;
     if (s == DRAG || s == FALL) perched = scanned = jumpTicks = landOn = 0;
     else if (s != ANGRY && s != FLEE) anger = 0;
@@ -872,7 +898,7 @@ static void enter(int s) {
     case SCARED: ticksLeft = 16 + rnd(18); break;
     case WORK: {                                       // laptop ekranda kalacak yone acilir
         RECT wa = workArea();
-        ticksLeft = 80 + rnd(60);
+        ticksLeft = tuxCommand ? 25 : skin == CLAUDE_SKIN ? 80 + rnd(60) : 42 + rnd(20);
         if (x / FX + W + mx > wa.right) dir = -1;
         else if (x / FX - mx < wa.left) dir = 1;
         break;
@@ -883,17 +909,29 @@ static void enter(int s) {
     show();
 }
 
-static void settle(void) { enter(anger > 0 ? mood : IDLE); }   // yere ya da bir seyin ustune kondu
+static void settle(void) { enter(tuxCommand == TUX_TYPING ? WORK : anger > 0 ? mood : IDLE); }   // yere ya da bir seyin ustune kondu
 
 static int running(void) { return state == ANGRY || state == FLEE; }
 
 static void scare(void) {
-    if (state != DRAG && state != FALL && !running()) enter(SCARED);
+    if (skin == TUX_SKIN) {
+        mood = ANGRY;
+        anger = 150;
+        if (state != DRAG && state != FALL) enter(ANGRY);
+    } else if (state != DRAG && state != FALL && !running()) enter(SCARED);
 }
 
 // Bazen kizip sagi solu birbirine katar, bazen korkup kirbactan uzaga kacar.
+// Tux kacmaz, terminal acip kirbaci kaldirir.
 static void whipped(int fromX) {
-    mood = rnd(2) ? ANGRY : FLEE;
+    if (skin == TUX_SKIN) {
+        if (tuxCommand == TUX_TYPING) return;
+        tuxCommand = TUX_TYPING;
+        if (state != FALL) enter(WORK);
+        return;
+    } else if (skin == GO_SKIN) mood = FLEE;
+    else if (skin == BSD_SKIN || skin == PUFF_SKIN) mood = ANGRY;
+    else mood = rnd(2) ? ANGRY : FLEE;
     anger = mood == ANGRY ? 250 : 130;                     // 16 ms'lik tick
     if (state == FALL) return;                             // konunca baslar
     dir = centerX() < fromX ? -1 : 1;
@@ -931,8 +969,8 @@ static void next(void) {
     if (state == LASH && petWhip && rnd(100) < 45) lash();  // arka arkaya
     else if (state != IDLE) enter(IDLE);
     else if (petWhip && rnd(100) < 60) lash();
-    else if (whipOut() && !petWhip && rnd(100) < 35) enter(SCARED);
-    else if (skin == CLAUDE_SKIN && !petWhip && rnd(100) < 20) enter(WORK);
+    else if (whipOut() && !petWhip && rnd(100) < 35) scare();
+    else if (skin >= CLAUDE_SKIN && !(skin == CLAUDE_SKIN ? petWhip : whipOut()) && rnd(100) < 20) enter(WORK);
     else if (r < 15) enter(WAVE);
     else if (r < 28 && !whipOut()) enter(SLEEP);          // kirbac ortadayken uyuyamaz
     else if (r < 45 && perched && !stay) {             // kendi istegiyle asagi atlar
@@ -1053,7 +1091,7 @@ static void tick(void) {
 
     if (state == WALK) {
         static const int STEP[3] = { FX / 2, FX, FX * 7 / 4 };
-        x += dir * scale * STEP[speed];
+        x += dir * scale * (swimming() ? STEP[speed] * (frame % 8 < 4 ? 5 : 3) / 4 : STEP[speed]);
     }
     if (state == LASH) {                                   // pozu kirbacin savrulusu belirler
         if (!petWhip || whipPhase() > 2) { next(); return; }
@@ -1061,7 +1099,7 @@ static void tick(void) {
         ticksLeft = 2;
     }
     if (running()) {
-        if (--anger <= 0) { enter(whipOut() ? SCARED : IDLE); return; }
+        if (--anger <= 0) { enter(whipOut() && skin != TUX_SKIN ? SCARED : IDLE); return; }
         if (state == ANGRY && rnd(100) < 2) dir = -dir;
         if (!stay) x += dir * scale * 2 * FX;
         ticksLeft = 2;                                     // suresini anger belirler
@@ -1076,6 +1114,18 @@ static void tick(void) {
         if (x >= (wa.right - W) * FX)  { x = (wa.right - W) * FX;  dir = -1; }
     }
     if (state == IDLE || state == SCARED) look();
+    if (state == WORK && tuxCommand) {
+        if (frame == TUX_EXECUTE && tuxCommand == TUX_TYPING) {
+            tuxCommand = TUX_DONE;
+            whipAway();
+        }
+        if (ticksLeft == 1) {
+            mood = ANGRY;
+            anger = 90;
+            enter(ANGRY);
+            return;
+        }
+    }
     if (--ticksLeft <= 0) { next(); return; }
     show();
 }
@@ -1195,6 +1245,7 @@ void start(void) {
     WNDCLASS wc = { 0 };
     wc.lpfnWndProc = proc;
     wc.hInstance = GetModuleHandle(NULL);
+    wc.hIcon = LoadIcon(wc.hInstance, MAKEINTRESOURCE(101));
     wc.hCursor = LoadCursor(NULL, IDC_HAND);
     wc.lpszClassName = L"YampiriPet";
     RegisterClass(&wc);

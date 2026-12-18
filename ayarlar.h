@@ -6,7 +6,7 @@
 // --------------------------------------------------------------- kayit
 
 static const struct { const WCHAR *key; int *val; int max; } KEYS[] = {
-    { L"karakter",    &skin,     3 },
+    { L"karakter",    &skin,     SKIN_COUNT - 1 },
     { L"boyut",       &size,     5 },
     { L"hiz",         &speed,    2 },
     { L"tirman",      &climb,    1 },
@@ -100,6 +100,29 @@ static const char FACE_CLAUDE[] =
     "................";
 
 static NOTIFYICONDATA nid;
+static const WCHAR *const mascotNames[] = { L"Java Duke", L"elePHPant", L"Go Gopher", L"Tux", L"GIMP", L"BSD Daemon", L"Godot", L"OpenBSD" };
+
+// Karakterin duz hali: bekler, saga bakar, ifadesiz. O anki durum bozulmaz.
+static void posed(int which) {
+    int s = state, f = frame, d = dir, sk = skin, gx = gazeX, gy = gazeY, kx = clawX, ky = clawY;
+    state = IDLE; frame = 0; dir = 1; skin = which; gazeX = gazeY = 0;
+    compose();
+    state = s; frame = f; dir = d; skin = sk; gazeX = gx; gazeY = gy; clawX = kx; clawY = ky;
+}
+
+// Maskotun 32x28 karesi, ustte ve altta 2 bos satirla 32x32 kareye konup n pikselde ortalanir.
+static UINT32 mascotPixel(int i, int j, int n) {
+    UINT32 a = 0, r = 0, g = 0, b = 0, cnt = 0;
+    int v0 = j * GW / n, v1 = max(v0 + 1, (j + 1) * GW / n), u0 = i * GW / n, u1 = max(u0 + 1, (i + 1) * GW / n);
+    for (int v = v0; v < v1; v++)
+        for (int u = u0; u < u1; u++, cnt++) {
+            int row = v - (GW - GH) / 2;
+            UINT32 c = row >= 0 && row < GH ? grid[row * GS + GM + u] : 0, k = c >> 24;
+            a += k; r += (c >> 16 & 255) * k; g += (c >> 8 & 255) * k; b += (c & 255) * k;
+        }
+    if (!a) return 0;
+    return (a / cnt) << 24 | (r / a) << 16 | (g / a) << 8 | b / a;
+}
 
 static HICON faceIcon(int n) {
     const char *face = skin == FERRIS_SKIN ? FACE_FERRIS : skin == CLAUDE_SKIN ? FACE_CLAUDE : FACE_YAMPIRI;
@@ -115,8 +138,10 @@ static HICON faceIcon(int n) {
     ii.hbmMask = CreateBitmap(n, n, 1, 1, NULL);
     HICON icon = NULL;
     if (ii.hbmColor && ii.hbmMask) {
+        int m = skin >= DUKE_SKIN;
+        if (m) posed(skin);
         for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
-            p[j * n + i] = color(face[j * 16 / n * 16 + i * 16 / n]);
+            p[j * n + i] = m ? mascotPixel(i, j, n) : color(face[j * 16 / n * 16 + i * 16 / n]);
         icon = CreateIconIndirect(&ii);
     }
     DeleteObject(ii.hbmColor);
@@ -132,7 +157,7 @@ static void tray(DWORD action) {
     nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
     nid.uCallbackMessage = WM_TRAY;
     nid.hIcon = faceIcon(GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForSystem()));
-    lstrcpy(nid.szTip, skin == FERRIS_SKIN ? L"Ferris" : skin == CLAUDE_SKIN ? L"Claude Code" : L"Yampiri");
+    lstrcpy(nid.szTip, skin >= DUKE_SKIN ? mascotNames[skin-DUKE_SKIN] : skin == FERRIS_SKIN ? L"Ferris" : skin == CLAUDE_SKIN ? L"Claude Code" : L"Yampiri");
     Shell_NotifyIcon(action, &nid);
     if (action == NIM_ADD) { nid.uVersion = NOTIFYICON_VERSION_4; Shell_NotifyIcon(NIM_SETVERSION, &nid); }
     if (old) DestroyIcon(old);
@@ -141,30 +166,40 @@ static void tray(DWORD action) {
 // ------------------------------------------------------- ayar penceresi
 
 enum {
-    C_SKIN = 100, C_SIZE = 110, C_SPEED = 120,
-    C_CLIMB = 130, C_FULL, C_STAY,
-    C_FOLDER = 140, C_RELOAD
+    C_SKIN = 100, C_SIZE = 120, C_SPEED = 130,
+    C_CLIMB = 140, C_FULL, C_STAY, C_DESKTOP, C_STARTUP,
+    C_FOLDER = 150, C_RELOAD
 };
 
 static const struct { short id, x, y, w, h; const WCHAR *text, *hint; } CTL[] = {
-    { C_SKIN,      20,  42, 120, 126, L"Yampiri" },
-    { C_SKIN + 1, 150,  42, 120, 126, L"Ferris (Rust)" },
-    { C_SKIN + 3, 280,  42, 120, 126, L"Claude Code" },
-    { C_SKIN + 2, 410,  42, 120, 126, L"Kendi resmim" },
-    { C_SIZE,     290, 218,  80,  34, L"Küçük" },
-    { C_SIZE + 1, 370, 218,  80,  34, L"Orta" },
-    { C_SIZE + 2, 450, 218,  80,  34, L"Büyük" },
-    { C_SPEED,    290, 262,  80,  34, L"Yavaş" },
-    { C_SPEED + 1,370, 262,  80,  34, L"Normal" },
-    { C_SPEED + 2,450, 262,  80,  34, L"Hızlı" },
-    { C_CLIMB,     20, 312, 510,  48, L"Yazılara tırman", L"Satırların ve pencerelerin üstünde gezer" },
-    { C_FULL,      20, 364, 510,  48, L"Tam ekranda gizlen", L"Oyun ve film sırasında kaybolur" },
-    { C_STAY,      20, 416, 510,  48, L"Yerinde dur", L"Yürümez ve zıplamaz" },
-    { C_FOLDER,    20, 480, 250,  36, L"Sprite klasörünü aç" },
-    { C_RELOAD,   280, 480, 250,  36, L"Sprite'ları yenile" },
+    { C_SKIN,                 20, 42, 80, 82, L"Yampiri" },
+    { C_SKIN + FERRIS_SKIN,  106, 42, 80, 82, L"Ferris (Rust)" },
+    { C_SKIN + CLAUDE_SKIN,  192, 42, 80, 82, L"Claude Code" },
+    { C_SKIN + DUKE_SKIN,    278, 42, 80, 82, L"Java Duke" },
+    { C_SKIN + PHP_SKIN,     364, 42, 80, 82, L"elePHPant" },
+    { C_SKIN + GO_SKIN,      450, 42, 80, 82, L"Go Gopher" },
+    { C_SKIN + TUX_SKIN,      20,130, 80, 82, L"Tux" },
+    { C_SKIN + GIMP_SKIN,    106,130, 80, 82, L"GIMP" },
+    { C_SKIN + BSD_SKIN,     192,130, 80, 82, L"BSD Daemon" },
+    { C_SKIN + GODOT_SKIN,   278,130, 80, 82, L"Godot" },
+    { C_SKIN + PUFF_SKIN,    364,130, 80, 82, L"OpenBSD" },
+    { C_SKIN + OWN_SKIN,     450,130, 80, 82, L"Kendi resmim" },
+    { C_SIZE,     290, 262,  80,  34, L"Küçük" },
+    { C_SIZE + 1, 370, 262,  80,  34, L"Orta" },
+    { C_SIZE + 2, 450, 262,  80,  34, L"Büyük" },
+    { C_SPEED,    290, 306,  80,  34, L"Yavaş" },
+    { C_SPEED + 1,370, 306,  80,  34, L"Normal" },
+    { C_SPEED + 2,450, 306,  80,  34, L"Hızlı" },
+    { C_CLIMB,     20, 356, 510,  48, L"Yazılara tırman", L"Satırların ve pencerelerin üstünde gezer" },
+    { C_FULL,      20, 408, 250,  48, L"Tam ekranda gizlen", L"Oyun ve film sırasında" },
+    { C_STAY,     280, 408, 250,  48, L"Yerinde dur", L"Yürümez ve zıplamaz" },
+    { C_DESKTOP,   20, 460, 250,  48, L"Masaüstü kısayolu", L"Masaüstüne ekle" },
+    { C_STARTUP,  280, 460, 250,  48, L"Başlangıçta çalıştır", L"Oturum açıldığında başlat" },
+    { C_FOLDER,    20, 524, 250,  36, L"Sprite klasörünü aç" },
+    { C_RELOAD,   280, 524, 250,  36, L"Sprite'ları yenile" },
 };
 #define CLIENT_W 550
-#define CLIENT_H 536
+#define CLIENT_H 580
 
 static const int SIZES[3] = { 2, 3, 5 };
 static int sdpi = 96, hover;
@@ -223,10 +258,7 @@ static void label(HDC dc, int l, int t, int w, int h, const WCHAR *s, HFONT f, C
 }
 
 static void drawGrid(HDC dc, int which, int l, int t, int k) {
-    int s = state, f = frame, d = dir, sk = skin, gx = gazeX, gy = gazeY, kx = clawX, ky = clawY;
-    state = IDLE; frame = 0; dir = 1; skin = which; gazeX = gazeY = 0;
-    compose();
-    state = s; frame = f; dir = d; skin = sk; gazeX = gx; gazeY = gy; clawX = kx; clawY = ky;
+    posed(which);
     for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) {
         UINT32 c = grid[j * GS + GM + i];
         if (c) fill(dc, l + i * k, t + j * k, k, k, C(c));
@@ -261,8 +293,57 @@ static void drawOwn(HDC dc, int l, int t, int w, int h) {
     DeleteObject(b);
 }
 
+static int shortcuts[2];
+
+// Masaustundeki (0) ya da Baslangic klasorundeki (1) Yampiri.lnk'in yolu.
+static int linkPath(int index, int create, WCHAR *path) {
+    return SUCCEEDED(SHGetFolderPathW(NULL, (index ? CSIDL_STARTUP : CSIDL_DESKTOPDIRECTORY) |
+                                      (create ? CSIDL_FLAG_CREATE : 0), NULL, SHGFP_TYPE_CURRENT, path)) &&
+           lstrlenW(path) + 13 < MAX_PATH && lstrcatW(path, L"\\Yampiri.lnk");
+}
+
+// Durum yalnizca dosyanin varligina bakar, COM'a dokunmaz; ayar penceresi her one geldiginde okunur.
+static int haveLink(int index) {
+    WCHAR path[MAX_PATH];
+    return linkPath(index, 0, path) && GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+}
+
+// Varsa siler, yoksa bu exe'ye kisayol yazar. ole32 yalnizca yazarken yuklenir.
+static int toggleLink(int index) {
+    WCHAR path[MAX_PATH], exe[MAX_PATH], dir[MAX_PATH];
+    if (!linkPath(index, 1, path)) return 0;
+    if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) return DeleteFileW(path);
+    DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+    if (!n || n >= MAX_PATH) return 0;
+    lstrcpyW(dir, exe);
+    while (n && dir[n - 1] != '\\') n--;
+    dir[n] = 0;
+
+    static HMODULE ole;
+    if (!ole) ole = LoadLibraryEx(L"ole32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+    HRESULT (WINAPI *init)(LPVOID, DWORD);
+    HRESULT (WINAPI *make)(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID *);
+    void (WINAPI *done)(void);
+    if (!ole || !(*(FARPROC *)&init = GetProcAddress(ole, "CoInitializeEx")) ||
+        !(*(FARPROC *)&make = GetProcAddress(ole, "CoCreateInstance")) ||
+        !(*(FARPROC *)&done = GetProcAddress(ole, "CoUninitialize")) ||
+        FAILED(init(NULL, COINIT_APARTMENTTHREADED))) return 0;
+    IShellLinkW *link = NULL;
+    IPersistFile *file = NULL;
+    int ok = SUCCEEDED(make(&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **)&link)) &&
+             SUCCEEDED(IShellLinkW_QueryInterface(link, &IID_IPersistFile, (void **)&file)) &&
+             SUCCEEDED(IShellLinkW_SetPath(link, exe)) &&
+             SUCCEEDED(IShellLinkW_SetWorkingDirectory(link, dir)) &&
+             SUCCEEDED(IPersistFile_Save(file, path, TRUE));
+    if (file) IPersistFile_Release(file);
+    if (link) IShellLinkW_Release(link);
+    done();
+    return ok;
+}
+
 static int isOn(int id) {
-    if (id >= C_SKIN && id < C_SKIN + 4)   return skin == id - C_SKIN;
+    if (id == C_DESKTOP || id == C_STARTUP) return shortcuts[id - C_DESKTOP];
+    if (id >= C_SKIN && id < C_SKIN + SKIN_COUNT)   return skin == id - C_SKIN;
     if (id >= C_SIZE && id < C_SIZE + 3)   return size == SIZES[id - C_SIZE];
     if (id >= C_SPEED && id < C_SPEED + 3) return speed == id - C_SPEED;
     return id == C_CLIMB ? climb : id == C_FULL ? hideFull : id == C_STAY ? stay : 0;
@@ -282,9 +363,12 @@ static void drawItem(const DRAWITEMSTRUCT *d) {
 
     if (id < C_SIZE) {                                    // karakter karti
         frameBox(dc, 0, 0, w, h, on ? S(2) : S(1), on ? th.accent : th.line, face);
-        if (id == C_SKIN + OWN_SKIN) drawOwn(dc, S(14), S(12), w - S(28), S(78));
-        else drawGrid(dc, id - C_SKIN, (w - GW * S(3)) / 2, S(8), S(3));
-        label(dc, 0, h - S(30), w, S(22), CTL[i].text, on ? fBold : fBody, th.text,
+        if (id == C_SKIN + OWN_SKIN) drawOwn(dc, S(14), S(5), w - S(28), S(56));
+        else {
+            int k = max(1, (h - S(24)) / GH);
+            drawGrid(dc, id - C_SKIN, (w - GW*k)/2, (h - S(22) - GH*k)/2, k);
+        }
+        label(dc, 0, h - S(23), w, S(21), CTL[i].text, fSmall, th.text,
               DT_CENTER | DT_VCENTER | DT_SINGLELINE);
         if (on) {                                         // renge bagli kalmayan secim isareti
             static const signed char tick[5][2] = { {0,2}, {1,3}, {2,2}, {3,1}, {4,0} };
@@ -329,15 +413,23 @@ static void paintSettings(HWND h) {
     SetBkMode(dc, TRANSPARENT);
     fill(dc, 0, 0, S(CLIENT_W), S(CLIENT_H), th.bg);
     label(dc, S(20), S(14), S(510), S(22), L"Karakter", fBold, th.text, DT_SINGLELINE | DT_VCENTER);
-    label(dc, S(20), S(218), S(130), S(34), L"Boyut", fBold, th.text, DT_SINGLELINE | DT_VCENTER);
-    label(dc, S(20), S(262), S(130), S(34), L"Hız", fBold, th.text, DT_SINGLELINE | DT_VCENTER);
+    label(dc, S(20), S(262), S(130), S(34), L"Boyut", fBold, th.text, DT_SINGLELINE | DT_VCENTER);
+    label(dc, S(20), S(306), S(130), S(34), L"Hız", fBold, th.text, DT_SINGLELINE | DT_VCENTER);
     const WCHAR *hint =
         skin == FERRIS_SKIN ? L"Rust'ın maskotu. Çizeri Karen Rustad Tölva, CC0." :
         skin == CLAUDE_SKIN ? L"Claude Code'un maskotu. Anthropic'in karakteri." :
+        skin == DUKE_SKIN   ? L"Duke mola verip kahve içer." :
+        skin == PHP_SKIN    ? L"elePHPant hortumuyla su püskürtür." :
+        skin == GO_SKIN     ? L"Gopher topraktan havuç çıkarır." :
+        skin == TUX_SKIN    ? L"Tux terminal açar. Kırbaç ona isabet ederse kırbacı kaldırır." :
+        skin == GIMP_SKIN   ? L"Wilber tuvalini çıkarıp resim yapar." :
+        skin == BSD_SKIN    ? L"Beastie havada üç top çevirir." :
+        skin == GODOT_SKIN  ? L"Godot küçük bir platformda top sektirir." :
+        skin == PUFF_SKIN   ? L"Puffy yüzerek dolaşır ve kızınca şişer." :
         skin != OWN_SKIN    ? L"Görev çubuğunun yerlisi." :
         haveOwn             ? L"sprites klasöründeki resimlerin kullanılıyor." :
                               L"sprites klasöründe idle.png yok. Ekleyip yenile.";
-    label(dc, S(20), S(176), S(510), S(20), hint, fSmall, th.muted, DT_SINGLELINE | DT_VCENTER);
+    label(dc, S(20), S(220), S(510), S(20), hint, fSmall, th.muted, DT_SINGLELINE | DT_VCENTER);
     SelectObject(dc, old);
     EndPaint(h, &ps);
 }
@@ -357,6 +449,21 @@ static void layout(HWND h) {
     for (int i = 0; i < ARRAYSIZE(CTL); i++)
         SetWindowPos(GetDlgItem(h, CTL[i].id), NULL, S(CTL[i].x), S(CTL[i].y), S(CTL[i].w), S(CTL[i].h),
                      SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+// Pencereyi cx, cy'ye ortalar. Calisma alanina sigmazsa sdpi'yi dusurup her seyi kucultur.
+static void place(HWND h, int dpi, const RECT *wa, int cx, int cy) {
+    DWORD style = GetWindowLong(h, GWL_STYLE), ex = GetWindowLong(h, GWL_EXSTYLE);
+    RECT r;
+    for (sdpi = dpi;; sdpi -= 4) {
+        SetRect(&r, 0, 0, S(CLIENT_W), S(CLIENT_H));
+        AdjustWindowRectExForDpi(&r, style, FALSE, ex, dpi);
+        if (sdpi <= 64 || (r.bottom - r.top <= wa->bottom - wa->top && r.right - r.left <= wa->right - wa->left)) break;
+    }
+    int w = r.right - r.left, hh = r.bottom - r.top;
+    int l = max(wa->left, min(cx - w / 2, wa->right - w)), t = max(wa->top, min(cy - hh / 2, wa->bottom - hh));
+    SetWindowPos(h, NULL, l, t, w, hh, SWP_NOZORDER | SWP_NOACTIVATE);
+    layout(h);
 }
 
 // Ekran okuyucu icin acik/secili durumu dugme adina yazar.
@@ -381,8 +488,17 @@ static void openFolder(void) {
 }
 
 static void command(HWND h, int id) {
+    if (id == C_DESKTOP || id == C_STARTUP) {
+        int i = id - C_DESKTOP;
+        if (!toggleLink(i))
+            MessageBoxW(h, L"Yampiri.lnk değiştirilemedi. Klasör izinlerini kontrol et.", L"Yampiri", MB_ICONWARNING);
+        shortcuts[i] = haveLink(i);
+        syncNames(h);
+        redraw(h);
+        return;
+    }
     int look = 0;
-    if (id >= C_SKIN && id < C_SKIN + 4)        { skin = id - C_SKIN; look = 1; }
+    if (id >= C_SKIN && id < C_SKIN + SKIN_COUNT)        { skin = id - C_SKIN; look = 1; }
     else if (id >= C_SIZE && id < C_SIZE + 3)   { size = SIZES[id - C_SIZE]; look = 1; }
     else if (id >= C_SPEED && id < C_SPEED + 3) speed = id - C_SPEED;
     else if (id == C_CLIMB)  { climb = !climb; if (!climb && perched) { vx = vy = 0; enter(FALL); } }
@@ -415,6 +531,13 @@ static void setHover(HWND h, int id) {
 
 static LRESULT CALLBACK settingsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
+    case WM_ACTIVATE:
+        if (LOWORD(wp) != WA_INACTIVE) {
+            for (int i = 0; i < 2; i++) shortcuts[i] = haveLink(i);   // disaridan silinmis olabilir
+            syncNames(h);
+            redraw(h);
+        }
+        break;
     case WM_PAINT:      paintSettings(h); return 0;
     case WM_ERASEBKGND: return 1;
     case WM_DRAWITEM:   drawItem((const DRAWITEMSTRUCT *)lp); return TRUE;
@@ -437,9 +560,9 @@ static LRESULT CALLBACK settingsProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_SETTINGCHANGE: pickTheme(h); redraw(h); break;
     case WM_DPICHANGED: {
         const RECT *r = (const RECT *)lp;
-        sdpi = HIWORD(wp);
-        SetWindowPos(h, NULL, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE);
-        layout(h);
+        MONITORINFO mi = { sizeof mi };
+        GetMonitorInfo(MonitorFromRect(r, MONITOR_DEFAULTTONEAREST), &mi);
+        place(h, HIWORD(wp), &mi.rcWork, (r->left + r->right) / 2, (r->top + r->bottom) / 2);
         redraw(h);
         return 0;
     }
@@ -463,6 +586,7 @@ static void openSettings(void) {
         WNDCLASS wc = { 0 };
         wc.lpfnWndProc = settingsProc;
         wc.hInstance = GetModuleHandle(NULL);
+        wc.hIcon = LoadIcon(wc.hInstance, MAKEINTRESOURCE(101));
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         wc.lpszClassName = L"YampiriAyar";
         cls = RegisterClass(&wc);
@@ -476,24 +600,17 @@ static void openSettings(void) {
                             mi.rcWork.left, mi.rcWork.top, 100, 100, NULL, NULL, GetModuleHandle(NULL), NULL);
     if (!h) return;
     settingsWnd = h;
-    sdpi = GetDpiForWindow(h);
     for (int i = 0; i < ARRAYSIZE(CTL); i++) {
-        int id = CTL[i].id, first = id % 10 == 0 || id >= C_CLIMB;
+        int id = CTL[i].id, first = id == C_SKIN || id == C_SIZE || id == C_SPEED || id >= C_CLIMB;
         CreateWindowEx(0, L"BUTTON", CTL[i].text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW |
                        (first ? WS_GROUP : 0), 0, 0, 0, 0, h, (HMENU)(INT_PTR)id, GetModuleHandle(NULL), NULL);
     }
     resize();                                             // kendi resminin onizlemesini de yukler
     show();
     pickTheme(h);
-    layout(h);
+    for (int i = 0; i < 2; i++) shortcuts[i] = haveLink(i);
+    place(h, GetDpiForWindow(h), &mi.rcWork, (mi.rcWork.left + mi.rcWork.right) / 2, (mi.rcWork.top + mi.rcWork.bottom) / 2);
     syncNames(h);
-
-    RECT r = { 0, 0, S(CLIENT_W), S(CLIENT_H) };
-    AdjustWindowRectExForDpi(&r, style, FALSE, WS_EX_CONTROLPARENT, sdpi);
-    int w = r.right - r.left, hh = r.bottom - r.top;
-    SetWindowPos(h, NULL, (mi.rcWork.left + mi.rcWork.right - w) / 2, (mi.rcWork.top + mi.rcWork.bottom - hh) / 2,
-                 w, hh, SWP_NOZORDER | SWP_NOACTIVATE);
-    SendMessage(h, WM_SETICON, ICON_SMALL, (LPARAM)nid.hIcon);
     ShowWindow(h, SW_SHOW);
     SetForegroundWindow(h);
     SetFocus(GetDlgItem(h, C_SKIN + skin));

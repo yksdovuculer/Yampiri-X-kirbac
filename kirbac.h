@@ -486,6 +486,7 @@ static void whipAim(POINT p) {
 static void whipGive(void) {
     if (!whipOut()) return;
     whipStop();
+    tuxCommand = TUX_NONE;
     petWhip = 1;
     lastKey = 0xFFFFFFFF;
     if (state != DRAG && state != FALL) enter(HAPPY);
@@ -579,6 +580,7 @@ static void surfFree(Surf *s) {
 }
 
 static void whipAway(void) {
+    if (tuxCommand == TUX_TYPING) tuxCommand = TUX_NONE;
     if (!whipOut()) return;
     petWhip = pull = spark = 0;
     lastKey = 0xFFFFFFFF;

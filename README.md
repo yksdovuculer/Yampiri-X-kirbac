@@ -4,7 +4,9 @@ Windows masaüstünde yan yan gezen piksel yengeç. Görev çubuğunda yürür, 
 
 ![Yampiri dururken, yürürken, el sallarken, sevinirken ve uyurken](docs/yampiri.png)
 
-Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 79 KB. Ölçülen kullanım: 1,4 MB özel bellek, gezerken tek çekirdeğin yaklaşık %0,4'ü.
+Yengeç yerine Ferris, Claude Code maskotu, sekiz yazılım maskotundan biri ya da kendi çizdiğin resim de gezebilir.
+
+Saf C ve Win32 ile yazıldı. Tek exe, yaklaşık 98 KB. Ölçülen kullanım: 1,6 MB özel bellek, gezerken tek çekirdeğin yaklaşık %0,4'ü.
 
 ## İndir
 
@@ -21,13 +23,30 @@ Exe imzalı olmadığı için Windows ilk açılışta SmartScreen uyarısı gö
 | Sağ tıkla | Ayarlar, kırbaç, uyut, gizle, çıkış |
 | Tray simgesine tıkla | Ayarlar |
 
-Ayarlardan karakter, boyut, hız, tırmanma ve tam ekranda gizlenme seçilir. Ayarlar exe'nin yanındaki `yampiri.ini` dosyasında durur.
+Ayarlardan karakter, boyut, hız, tırmanma ve tam ekranda gizlenme seçilir. Ayarlar exe'nin yanındaki `yampiri.ini` dosyasında durur. Aynı pencereden masaüstüne kısayol koyabilir, Windows açılınca kendiliğinden başlamasını da sağlayabilirsin; ikisi de varsayılan olarak kapalıdır ve yalnızca `Yampiri.lnk` kısayolunu ekleyip siler.
+
+## Karakterler
+
+Yampiri, Ferris ve Claude Code dışında sekiz maskot daha seçilebilir. Hepsi gezer, tırmanır, uyur ve kırbaçtan etkilenir; arada kendi işleriyle uğraşırlar:
+
+![Maskotlar dururken, uğraşırken ve kızgınken](docs/maskotlar.png)
+
+| Maskot | Uğraşı |
+| --- | --- |
+| Java Duke | Mola verip kahve içer |
+| elePHPant | Hortumuyla su püskürtür |
+| Go Gopher | Topraktan havuç çıkarır |
+| Tux | Terminal açar |
+| GIMP (Wilber) | Tuvaline resim yapar |
+| BSD Daemon | Havada üç top çevirir |
+| Godot | Platformda top sektirir |
+| OpenBSD (Puffy) | Yüzerek dolaşır, kızınca şişer |
 
 Tırmanmak ve kırbaçlayacağı yazıyı bulmak için ekrandan dar bir sütun okuyup kenar ve yazı arar. Görüntü bellekten çıkmaz, program internete bağlanmaz.
 
 ## Kırbaç
 
-Sağ tık menüsünden "Kırbacı çıkar"ı seç. Sapı tutup savurunca ucu şaklar. Pete hızla değerse pet ya sinirlenip birkaç saniye sağa sola koşar ya da korkup kırbaçtan uzağa kaçar. Kırbaç ortadayken pet arada tedirgin olur ve uyumaz.
+Sağ tık menüsünden "Kırbacı çıkar"ı seç. Sapı tutup savurunca ucu şaklar. Pete hızla değerse pet ya sinirlenip birkaç saniye sağa sola koşar ya da korkup kırbaçtan uzağa kaçar. Kırbaç ortadayken pet arada tedirgin olur ve uyumaz. Tux kaçmaz: terminal açıp bir komut yazar ve kırbacı ortadan kaldırır.
 
 Kırbacı pete de verebilirsin: menüden "Kırbacı ona ver"i seç ya da sapı petin üstüne götürüp kısa bir süre durduktan sonra bırak. Pet gezerken çevresindeki yazıları ve kenarları kırbaçlar. Bu yalnızca görseldir, yazılara dokunmaz. Geri almak için sapı tutup çek.
 
@@ -63,3 +82,14 @@ Karakterler:
 - **Yampiri** bu projenin özgün karakteridir.
 - **Ferris** Karen Rustad Tölva'nın çizimidir, CC0.
 - **Claude Code maskotu** Anthropic'in karakteridir ve GPL kapsamında değildir. Bu bağımsız, kâr amacı gütmeyen bir hayran projesidir; Anthropic ile bağlantısı yoktur.
+
+Diğer maskotlar sahiplerinin karakterleridir; buradakiler onların piksel hayran çizimleridir ve GPL kapsamında değildir. Proje bu toplulukların hiçbiriyle bağlantılı değildir.
+
+- **Duke**, Java'nın maskotu. Joe Palrang tasarladı; Sun Microsystems 2006'da BSD lisansıyla açtı.
+- **elePHPant**, PHP'nin maskotu. Vincent Pontier (Elroubio) tasarladı.
+- **Go Gopher**, Renee French'in tasarımıdır, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Tux**, Linux'un maskotu. Larry Ewing GIMP ile çizdi.
+- **Wilber**, GIMP'in maskotu. Tuomas Kuosmanen (tigert) tasarladı.
+- **BSD Daemon**: BSD Daemon Copyright 1988 by Marshall Kirk McKusick. All Rights Reserved.
+- **Godot logosu** Andrea Calabró'nun tasarımıdır, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Puffy**, OpenBSD projesinin maskotu.
